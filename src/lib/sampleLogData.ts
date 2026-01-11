@@ -29,17 +29,16 @@ const generateServerNames = (): string[] => {
 const SERVER_NAMES = generateServerNames();
 
 // Generate sample log data for demonstration - simulating large-scale cloud infrastructure
-export const generateSampleLogs = (count: number = 50000): LogEntry[] => {
-  const errorCodes = [200, 200, 200, 200, 200, 200, 200, 404, 500, 200]; // Weighted towards 200
-  
+// Analyzes data from 10,000 unique servers
+export const generateSampleLogs = (count: number = 100000): LogEntry[] => {
+  const errorCodes = [200, 200, 200, 200, 200, 200, 200, 404, 500, 200];
   const logs: LogEntry[] = [];
   const startTime = new Date('2024-01-15T08:00:00');
+  const serverCount = SERVER_NAMES.length; // 10,000 servers
 
   for (let i = 0; i < count; i++) {
-    const timestamp = new Date(startTime.getTime() + i * 6000); // 6 second intervals for more granular data
-    const server = SERVER_NAMES[Math.floor(Math.random() * SERVER_NAMES.length)];
-    
-    // Simulate some spikes for bottleneck detection
+    const timestamp = new Date(startTime.getTime() + i * 3000); // 3 second intervals
+    const server = SERVER_NAMES[i % serverCount];
     const hasLatencySpike = Math.random() < 0.1;
     const hasCpuSpike = Math.random() < 0.08;
     
