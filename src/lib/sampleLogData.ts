@@ -1,16 +1,43 @@
 import { LogEntry } from '@/types/logData';
 
-// Generate sample log data for demonstration
-export const generateSampleLogs = (count: number = 100): LogEntry[] => {
-  const servers = ['web-server-01', 'web-server-02', 'api-server-01', 'db-server-01', 'cache-server-01'];
+// Generate 10,000 unique server names across different categories
+const generateServerNames = (): string[] => {
+  const servers: string[] = [];
+  const categories = [
+    { prefix: 'web-server', count: 2500 },
+    { prefix: 'api-server', count: 2000 },
+    { prefix: 'db-server', count: 1500 },
+    { prefix: 'cache-server', count: 1000 },
+    { prefix: 'auth-server', count: 500 },
+    { prefix: 'cdn-node', count: 800 },
+    { prefix: 'load-balancer', count: 200 },
+    { prefix: 'queue-worker', count: 600 },
+    { prefix: 'storage-node', count: 400 },
+    { prefix: 'analytics-server', count: 300 },
+    { prefix: 'search-node', count: 200 },
+  ];
+  
+  categories.forEach(({ prefix, count }) => {
+    for (let i = 1; i <= count; i++) {
+      servers.push(`${prefix}-${String(i).padStart(4, '0')}`);
+    }
+  });
+  
+  return servers;
+};
+
+const SERVER_NAMES = generateServerNames();
+
+// Generate sample log data for demonstration - simulating large-scale cloud infrastructure
+export const generateSampleLogs = (count: number = 50000): LogEntry[] => {
   const errorCodes = [200, 200, 200, 200, 200, 200, 200, 404, 500, 200]; // Weighted towards 200
   
   const logs: LogEntry[] = [];
   const startTime = new Date('2024-01-15T08:00:00');
 
   for (let i = 0; i < count; i++) {
-    const timestamp = new Date(startTime.getTime() + i * 60000); // 1 minute intervals
-    const server = servers[Math.floor(Math.random() * servers.length)];
+    const timestamp = new Date(startTime.getTime() + i * 6000); // 6 second intervals for more granular data
+    const server = SERVER_NAMES[Math.floor(Math.random() * SERVER_NAMES.length)];
     
     // Simulate some spikes for bottleneck detection
     const hasLatencySpike = Math.random() < 0.1;
