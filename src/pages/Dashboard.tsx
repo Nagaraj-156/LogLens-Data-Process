@@ -1,12 +1,16 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Clock, AlertCircle, Cpu, HardDrive, Server, Loader2 } from 'lucide-react';
+import { ArrowLeft, Clock, AlertCircle, Cpu, HardDrive, Server, Loader2, Layers } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { FileUpload } from '@/components/FileUpload';
 import { MetricCard } from '@/components/MetricCard';
 import { AlertBanner } from '@/components/AlertBanner';
 import { ResponseTimeChart, ErrorDistributionChart, CpuMemoryChart, ServerRequestsChart } from '@/components/Charts';
 import { ReportSection } from '@/components/ReportSection';
+import { IngestionArchitecture } from '@/components/IngestionArchitecture';
+import { MonitoringComparison } from '@/components/MonitoringComparison';
+import { DatacenterArchitecture } from '@/components/DatacenterArchitecture';
+import { RealTimeAnomalyDetection } from '@/components/RealTimeAnomalyDetection';
 import { LogEntry, ProcessedMetrics, Report } from '@/types/logData';
 import { processLogs, generateReport } from '@/lib/logProcessor';
 import { generateSampleLogs } from '@/lib/sampleLogData';
@@ -16,13 +20,14 @@ const Dashboard = () => {
   const [metrics, setMetrics] = useState<ProcessedMetrics | null>(null);
   const [report, setReport] = useState<Report | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [serverCount, setServerCount] = useState(10000);
 
   const handleDataLoaded = async (data: LogEntry[]) => {
     setIsProcessing(true);
     setLogs(data);
     
     // Simulate processing delay for demonstration
-    await new Promise(resolve => setTimeout(resolve, 800));
+    await new Promise(resolve => setTimeout(resolve, 1500));
     
     const processedMetrics = processLogs(data);
     const generatedReport = generateReport(processedMetrics);
@@ -33,7 +38,7 @@ const Dashboard = () => {
   };
 
   const loadSampleData = () => {
-    const sampleLogs = generateSampleLogs(100);
+    const sampleLogs = generateSampleLogs(100000); // 100k logs from 10k servers
     handleDataLoaded(sampleLogs);
   };
 
@@ -59,15 +64,24 @@ const Dashboard = () => {
               <div>
                 <h1 className="text-xl font-bold text-foreground">Log Analysis Dashboard</h1>
                 <p className="text-sm text-muted-foreground">
-                  {logs.length > 0 ? `${logs.length} log entries loaded` : 'Upload logs to begin analysis'}
+                  {logs.length > 0 
+                    ? `${logs.length.toLocaleString()} log entries from ${Object.keys(metrics?.requestsPerServer || {}).length.toLocaleString()} servers` 
+                    : 'Upload logs or load sample data (10,000 servers)'}
                 </p>
               </div>
             </div>
             
             {!metrics && (
-              <Button variant="outline" onClick={loadSampleData}>
-                Load Sample Data
-              </Button>
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2 px-3 py-1 bg-primary/10 rounded-full">
+                  <Server className="w-4 h-4 text-primary" />
+                  <span className="text-sm font-medium text-primary">{serverCount.toLocaleString()} Servers</span>
+                </div>
+                <Button variant="default" onClick={loadSampleData}>
+                  <Layers className="w-4 h-4 mr-2" />
+                  Load 10K Server Data
+                </Button>
+              </div>
             )}
           </div>
         </div>
@@ -76,14 +90,31 @@ const Dashboard = () => {
       <main className="container mx-auto px-6 py-8">
         {/* Upload Section */}
         {!metrics && !isProcessing && (
-          <div className="max-w-2xl mx-auto">
-            <div className="text-center mb-8">
-              <h2 className="text-2xl font-bold text-foreground mb-2">Upload Log Files</h2>
-              <p className="text-muted-foreground">
-                Upload your server logs in CSV or JSON format to begin analysis
-              </p>
+          <div className="space-y-8">
+            <div className="max-w-2xl mx-auto">
+              <div className="text-center mb-8">
+                <h2 className="text-2xl font-bold text-foreground mb-2">Upload Log Files</h2>
+                <p className="text-muted-foreground">
+                  Upload your server logs in CSV or JSON format, or load sample data from 10,000 servers
+                </p>
+              </div>
+              <FileUpload onDataLoaded={handleDataLoaded} />
             </div>
-            <FileUpload onDataLoaded={handleDataLoaded} />
+
+            {/* Cloud-Scale Features Preview */}
+            <div className="space-y-8 mt-12">
+              <div className="text-center">
+                <h2 className="text-2xl font-bold text-foreground mb-2">Cloud-Scale Architecture</h2>
+                <p className="text-muted-foreground">
+                  Explore advanced infrastructure patterns for large-scale log analysis
+                </p>
+              </div>
+              
+              <IngestionArchitecture totalServers={serverCount} />
+              <MonitoringComparison />
+              <DatacenterArchitecture />
+              <RealTimeAnomalyDetection serverCount={serverCount} />
+            </div>
           </div>
         )}
 
@@ -92,7 +123,14 @@ const Dashboard = () => {
           <div className="flex flex-col items-center justify-center py-20">
             <Loader2 className="w-12 h-12 text-primary animate-spin mb-4" />
             <h3 className="text-xl font-semibold text-foreground mb-2">Processing Log Data</h3>
-            <p className="text-muted-foreground">Simulating large-scale data aggregation...</p>
+            <p className="text-muted-foreground">Analyzing {logs.length.toLocaleString()} entries from 10,000 servers...</p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              {['Ingesting', 'Partitioning', 'Aggregating', 'Detecting Anomalies', 'Generating Report'].map((step, i) => (
+                <span key={step} className="px-3 py-1 bg-primary/10 text-primary text-sm rounded-full animate-pulse" style={{ animationDelay: `${i * 200}ms` }}>
+                  {step}
+                </span>
+              ))}
+            </div>
           </div>
         )}
 
@@ -141,11 +179,11 @@ const Dashboard = () => {
             {/* Additional Stats */}
             <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="p-4 bg-card rounded-xl border border-border text-center">
-                <p className="text-2xl font-bold text-foreground">{metrics.totalRequests}</p>
+                <p className="text-2xl font-bold text-foreground">{metrics.totalRequests.toLocaleString()}</p>
                 <p className="text-sm text-muted-foreground">Total Requests</p>
               </div>
               <div className="p-4 bg-card rounded-xl border border-border text-center">
-                <p className="text-2xl font-bold text-foreground">{Object.keys(metrics.requestsPerServer).length}</p>
+                <p className="text-2xl font-bold text-foreground">{Object.keys(metrics.requestsPerServer).length.toLocaleString()}</p>
                 <p className="text-sm text-muted-foreground">Servers Analyzed</p>
               </div>
               <div className="p-4 bg-card rounded-xl border border-border text-center">
@@ -154,10 +192,15 @@ const Dashboard = () => {
               </div>
               <div className="p-4 bg-card rounded-xl border border-border text-center">
                 <p className="text-2xl font-bold text-foreground">
-                  {metrics.responseTimeTrend.length * 5}
+                  {(metrics.responseTimeTrend.length * 5).toLocaleString()}
                 </p>
                 <p className="text-sm text-muted-foreground">Data Points</p>
               </div>
+            </section>
+
+            {/* Real-Time Anomaly Detection */}
+            <section>
+              <RealTimeAnomalyDetection serverCount={Object.keys(metrics.requestsPerServer).length} />
             </section>
 
             {/* Bottleneck Alerts */}
@@ -182,6 +225,14 @@ const Dashboard = () => {
             <section>
               <h2 className="text-xl font-semibold text-foreground mb-4">Analysis Report</h2>
               <ReportSection report={report} />
+            </section>
+
+            {/* Cloud-Scale Architecture */}
+            <section className="space-y-6">
+              <h2 className="text-xl font-semibold text-foreground">Cloud-Scale Infrastructure</h2>
+              <IngestionArchitecture totalServers={Object.keys(metrics.requestsPerServer).length} />
+              <MonitoringComparison />
+              <DatacenterArchitecture />
             </section>
 
             {/* Reset Button */}
