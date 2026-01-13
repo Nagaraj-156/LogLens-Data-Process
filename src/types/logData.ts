@@ -34,3 +34,70 @@ export interface Report {
   suggestions: string[];
   overallHealth: 'good' | 'warning' | 'critical';
 }
+
+// Real-time anomaly detection types
+export interface Anomaly {
+  id: string;
+  type: 'high_latency' | 'cpu_spike' | 'error_spike' | 'memory_warning';
+  severity: 'warning' | 'critical';
+  serverName: string;
+  value: number;
+  threshold: number;
+  timestamp: string;
+  acknowledged: boolean;
+}
+
+export interface StreamingPipelineStatus {
+  isActive: boolean;
+  throughput: number;
+  latency: number;
+  processedCount: number;
+  errorCount: number;
+  partitions: number;
+}
+
+// Ingestion architecture types
+export interface IngestionPartition {
+  id: number;
+  serverRange: string;
+  load: number;
+  status: 'active' | 'idle' | 'overloaded';
+  messagesPerSecond: number;
+}
+
+export interface LoadBalancerStats {
+  totalServers: number;
+  activePartitions: number;
+  messagesPerSecond: number;
+  avgPartitionLoad: number;
+}
+
+// Monitoring platform comparison
+export interface MonitoringPlatform {
+  name: string;
+  provider: string;
+  strengths: string[];
+  weaknesses: string[];
+  scalability: 'Low' | 'Medium' | 'High' | 'Very High';
+  integrations: string[];
+  pricing: string;
+  bestFor: string;
+}
+
+// Datacenter architecture types
+export interface Datacenter {
+  id: string;
+  name: string;
+  region: string;
+  status: 'active' | 'standby' | 'failover';
+  latency: number;
+  replicationLag: number;
+  servers: number;
+}
+
+export interface ConsistencyModel {
+  name: string;
+  description: string;
+  tradeoffs: string[];
+  useCase: string;
+}
